@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Internet Rescue HQ: The Great Data Packet Adventure</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #0B132B;
+      --bg-card: #141E46;
+      --cyan-neon: #2EC4B6;
+      --sky-light: #BAE6FD;
+      --purple-bright: #7C3AED;
+      --yellow-sunny: #FACC15;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background-color: var(--bg-deep);
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(124, 58, 237, 0.18) 0%, transparent 35%),
+        radial-gradient(circle at 85% 80%, rgba(46, 196, 182, 0.16) 0%, transparent 40%),
+        radial-gradient(rgba(186, 230, 253, 0.12) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 28px 28px;
+      color: #F8FAFC;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Bot & UI Animations */
+    @keyframes floatBot {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-8px) rotate(1.5deg); }
+    }
+
+    @keyframes waveArm {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-18deg); }
+    }
+
+    @keyframes antennaPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.25); opacity: 0.75; }
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.82); opacity: 0; }
+      70% { transform: scale(1.04); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-6deg); }
+      75% { transform: rotate(6deg); }
+    }
+
+    @keyframes packetFloat1 {
+      0%, 100% { transform: translate(0, 0) rotate(-3deg); }
+      50% { transform: translate(6px, -12px) rotate(3deg); }
+    }
+
+    @keyframes packetFloat2 {
+      0%, 100% { transform: translate(0, 0) rotate(2deg); }
+      50% { transform: translate(-8px, -14px) rotate(-3deg); }
+    }
+
+    @keyframes ejectSpin {
+      0% { transform: translateX(0) rotate(0deg) scale(1); opacity: 1; }
+      100% { transform: translateX(420px) translateY(-120px) rotate(720deg) scale(0.1); opacity: 0; }
+    }
+
+    .bot-float {
+      animation: floatBot 3.2s ease-in-out infinite;
+    }
+
+    .bot-arm-wave {
+      transform-origin: 145px 125px;
+      animation: waveArm 1.4s ease-in-out infinite;
+    }
+
+    .antenna-glow {
+      transform-origin: 100px 22px;
+      animation: antennaPulse 1.8s ease-in-out infinite;
+    }
+
+    .pop-in {
+      animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .wiggle-hit {
+      animation: wiggle 0.35s ease-in-out;
+    }
+
+    .packet-bob-1 { animation: packetFloat1 2.6s ease-in-out infinite; }
+    .packet-bob-2 { animation: packetFloat2 3.1s ease-in-out infinite; }
+    .eject-anim { animation: ejectSpin 1.4s cubic-bezier(0.4, 0, 1, 1) forwards; }
+
+    /* Custom Game Buttons */
+    .btn-arcade {
+      transition: all 0.14s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.4);
+    }
+    .btn-arcade:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.07);
+    }
+    .btn-arcade:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.4);
+    }
+
+    .glass-panel {
+      background: rgba(20, 30, 70, 0.88);
+      backdrop-filter: blur(10px);
+      border: 2px solid rgba(186, 230, 253, 0.22);
+      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- TOP HUD BAR -->
+  <header class="w-full sticky top-0 z-40 bg-[#0B132B]/90 backdrop-blur-md border-b-2 border-[#2EC4B6]/30 px-3 sm:px-6 py-2.5">
+    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand / Title -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#2EC4B6] to-[#7C3AED] flex items-center justify-center shadow-md border border-[#BAE6FD]/40">
+          <span class="text-lg">📡</span>
+        </div>
+        <div>
+          <div class="text-[10px] uppercase tracking-widest text-[#2EC4B6] font-extrabold leading-none">Mission Control</div>
+          <h1 class="text-base sm:text-lg font-bold text-[#BAE6FD] leading-tight">Internet Rescue HQ</h1>
+        </div>
+      </div>
+
+      <!-- Mission Progress Dots -->
+      <div id="mission-steps" class="hidden md:flex items-center gap-2 bg-[#141E46] px-3 py-1.5 rounded-full border border-[#BAE6FD]/20">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Score, Rank & Sound Toggle -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Rank Badge -->
+        <div id="hud-rank" class="flex items-center gap-1.5 bg-[#141E46] border border-[#FACC15]/40 px-3 py-1 rounded-full text-xs sm:text-sm font-bold text-[#FACC15]">
+          <span id="hud-rank-icon">🥉</span>
+          <span id="hud-rank-text">Cadet Hero</span>
+        </div>
+
+        <!-- Score Counter -->
+        <div class="flex items-center gap-1.5 bg-[#7C3AED]/30 border border-[#7C3AED] px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold text-white">
+          <span>⚡</span>
+          <span id="hud-score">0</span>
+          <span class="text-[#BAE6FD]/70 text-xs">PTS</span>
+        </div>
+
+        <!-- Audio Mute Toggle -->
+        <button id="mute-btn" onclick="toggleMute()" title="Toggle Sound Effects"
+          class="btn-arcade w-9 h-9 rounded-xl bg-[#141E46] hover:bg-[#1e2c63] border border-[#BAE6FD]/30 flex items-center justify-center text-base">
+          🔊
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN GAME STAGE -->
+  <main class="flex-1 w-full max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col gap-4">
+
+    <!-- BYTEY COMMANDER BANNER (Always visible during missions) -->
+    <section id="bytey-banner" class="glass-panel rounded-3xl p-3 sm:p-4 flex flex-col sm:flex-row items-center gap-3 sm:gap-5 transition-all">
+      <!-- Cute SVG Robot Mascot matching PDF Cover -->
+      <div class="relative shrink-0 w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center">
+        <div class="absolute inset-0 rounded-full bg-[#7C3AED]/25 blur-md"></div>
+        <svg id="bytey-svg" viewBox="0 0 200 210" class="w-full h-full bot-float overflow-visible">
+          <!-- Antenna -->
+          <line x1="100" y1="44" x2="100" y2="22" stroke="#BAE6FD" stroke-width="6" stroke-linecap="round" />
+          <circle class="antenna-glow" cx="100" cy="18" r="11" fill="#2EC4B6" />
+          <circle cx="100" cy="18" r="17" fill="#2EC4B6" opacity="0.25" />
+
+          <!-- Ears -->
+          <rect x="28" y="66" width="16" height="32" rx="8" fill="#7C3AED" />
+          <rect x="156" y="66" width="16" height="32" rx="8" fill="#7C3AED" />
+
+          <!-- Head Outer -->
+          <rect x="40" y="42" width="120" height="82" rx="26" fill="#BAE6FD" />
+          <!-- Screen Face -->
+          <rect x="52" y="53" width="96" height="60" rx="18" fill="#0B132B" />
+
+          <!-- Eyes -->
+          <g id="bytey-eyes">
+            <circle cx="78" cy="79" r="11" fill="#2EC4B6" />
+            <circle cx="81" cy="75" r="3.5" fill="#FFFFFF" />
+            <circle cx="122" cy="79" r="11" fill="#2EC4B6" />
+            <circle cx="125" cy="75" r="3.5" fill="#FFFFFF" />
+          </g>
+
+          <!-- Mouth -->
+          <path id="bytey-mouth" d="M 80 96 Q 100 109 120 96" stroke="#2EC4B6" stroke-width="5" fill="none" stroke-linecap="round" />
+
+          <!-- Left Arm -->
+          <line x1="54" y1="138" x2="26" y2="165" stroke="#BAE6FD" stroke-width="14" stroke-linecap="round" />
+          <circle cx="24" cy="167" r="11" fill="#BAE6FD" />
+
+          <!-- Right Arm (Waving!) -->
+          <g class="bot-arm-wave">
+            <line x1="146" y1="135" x2="174" y2="106" stroke="#BAE6FD" stroke-width="14" stroke-linecap="round" />
+            <circle cx="176" cy="104" r="11" fill="#BAE6FD" />
+          </g>
+
+          <!-- Body -->
+          <rect x="52" y="126" width="96" height="64" rx="22" fill="#7C3AED" />
+          <!-- Chest Panel -->
+          <rect x="68" y="140" width="64" height="34" rx="11" fill="#0B132B" />
+          <circle cx="83" cy="157" r="5.5" fill="#2EC4B6" />
+          <circle cx="100" cy="157" r="5.5" fill="#FACC15" />
+          <circle cx="117" cy="157" r="5.5" fill="#BAE6FD" />
+
+          <!-- Feet -->
+          <rect x="64" y="186" width="26" height="20" rx="10" fill="#BAE6FD" />
+          <rect x="110" y="186" width="26" height="20" rx="10" fill="#BAE6FD" />
+        </svg>
+      </div>
+
+      <!-- Speech Bubble -->
+      <div class="flex-1 w-full bg-[#0B132B]/90 border-2 border-[#2EC4B6]/50 rounded-2xl p-3 sm:p-4 relative">
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-[#FACC15] flex items-center gap-1.5">
+            🤖 Commander Bytey
+          </span>
+          <span id="mission-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#7C3AED]/40 text-[#BAE6FD] border border-[#7C3AED]">
+            HQ Briefing
+          </span>
+        </div>
+        <p id="bytey-speech" class="text-sm sm:text-base font-bold text-white leading-snug">
+          BEEP-BOOP! Welcome to Internet Rescue HQ! Emergency: Data packets are lost across cyberspace! Are you ready to save the Internet?
+        </p>
+      </div>
+    </section>
+
+    <!-- DYNAMIC SCREEN CONTAINER -->
+    <section id="game-screen" class="flex-1 flex flex-col justify-center">
+      <!-- Content injected by JS -->
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="w-full text-center py-2.5 px-4 text-xs text-[#BAE6FD]/60 border-t border-[#BAE6FD]/10">
+    Internet Rescue HQ • Digital Heroes Training Simulator • Stay Safe & Curious Online! 🛡️
+  </footer>
+
+  <script>
+    /* ==========================================================================
+       1. RETRO WEB AUDIO SYNTHESIZER (No external audio files needed!)
+       ========================================================================== */
+    const SoundFX = {
+      ctx: null,
+      muted: false,
+
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) this.ctx = new AudioContext();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      },
+
+      playTone(freq, type = 'sine', duration = 0.12, delay = 0, vol = 0.15) {
+        if (this.muted) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(vol, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        } catch (e) {
+          // Ignore audio errors on restricted devices
+        }
+      },
+
+      click() {
+        this.playTone(520, 'triangle', 0.07, 0, 0.12);
+      },
+
+      success() {
+        this.playTone(523.25, 'sine', 0.12, 0, 0.16);     // C5
+        this.playTone(659.25, 'sine', 0.12, 0.09, 0.16);  // E5
+        this.playTone(783.99, 'sine', 0.22, 0.18, 0.18);  // G5
+      },
+
+      error() {
+        this.playTone(230, 'sawtooth', 0.16, 0, 0.13);
+        this.playTone(175, 'sawtooth', 0.24, 0.12, 0.13);
+      },
+
+      pop() {
+        this.playTone(680, 'sine', 0.08, 0, 0.14);
+        this.playTone(920, 'sine', 0.09, 0.05, 0.14);
+      },
+
+      eject() {
+        if (this.muted) return;
+        try {
+          this.init();
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(600, now);
+          osc.frequency.exponentialRampToValueAtTime(90, now + 0.7);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.7);
+        } catch (e) {}
+      },
+
+      fanfare() {
+        const notes = [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50];
+        const times = [0, 0.12, 0.24, 0.36, 0.54, 0.68];
+        notes.forEach((n, i) => this.playTone(n, 'triangle', 0.22, times[i], 0.18));
+      }
+    };
+
+    function toggleMute() {
+      SoundFX.muted = !SoundFX.muted;
+      document.getElementById('mute-btn').textContent = SoundFX.muted ? '🔇' : '🔊';
+      if (!SoundFX.muted) SoundFX.click();
+    }
+
+    /* ==========================================================================
+       2. CONFETTI CELEBRATION ENGINE
+       ========================================================================== */
+    const Confetti = {
+      particles: [],
+      running: false,
+      burst(count = 65) {
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const colors = ['#2EC4B6', '#FACC15', '#7C3AED', '#BAE6FD', '#FB7185'];
+
+        for (let i = 0; i < count; i++) {
+          this.particles.push({
+            x: canvas.width * (0.2 + Math.random() * 0.6),
+            y: canvas.height * 0.45,
+            vx: (Math.random() - 0.5) * 14,
+            vy: -Math.random() * 13 - 4,
+            size: Math.random() * 8 + 5,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rot: Math.random() * 360,
+            vRot: (Math.random() - 0.5) * 12,
+            life: 100 + Math.random() * 40
+          });
+        }
+
+        if (!this.running) {
+          this.running = true;
+          this.loop();
+        }
+      },
+      loop() {
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        this.particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.35; // gravity
+          p.rot += p.vRot;
+          p.life--;
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+          ctx.restore();
+        });
+
+        this.particles = this.particles.filter(p => p.life > 0);
+        if (this.particles.length > 0) {
+          requestAnimationFrame(() => this.loop());
+        } else {
+          this.running = false;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+    };
+
+    /* ==========================================================================
+       3. GAME STATE & CORE HELPERS
+       ========================================================================== */
+    const GameState = {
+      score: 0,
+      currentMission: 0, // 0 = Intro, 1..5 = Missions, 6 = Victory
+      missionStats: {},
+
+      addScore(pts) {
+        this.score = Math.max(0, this.score + pts);
+        this.updateHUD();
+      },
+
+      getRank() {
+        if (this.score >= 420) return { title: 'Gold Internet Hero', icon: '🥇', color: 'text-[#FACC15]' };
+        if (this.score >= 280) return { title: 'Silver Internet Hero', icon: '🥈', color: 'text-[#BAE6FD]' };
+        return { title: 'Bronze Internet Hero', icon: '🥉', color: 'text-amber-400' };
+      },
+
+      updateHUD() {
+        document.getElementById('hud-score').textContent = this.score;
+        const rank = this.getRank();
+        document.getElementById('hud-rank-icon').textContent = this.score === 0 ? '🛡️' : rank.icon;
+        document.getElementById('hud-rank-text').textContent = this.score === 0 ? 'Junior Cadet' : rank.title;
+
+        // Render top step dots
+        const stepsContainer = document.getElementById('mission-steps');
+        const names = ['M1', 'M2', 'M3', 'M4', 'M5'];
+        stepsContainer.innerHTML = names.map((label, idx) => {
+          const mNum = idx + 1;
+          let classes = 'bg-[#0B132B] text-[#BAE6FD]/50 border-[#BAE6FD]/20';
+          if (this.currentMission > mNum) {
+            classes = 'bg-[#2EC4B6] text-[#0B132B] border-[#2EC4B6] font-extrabold';
+          } else if (this.currentMission === mNum) {
+            classes = 'bg-[#FACC15] text-[#0B132B] border-[#FACC15] font-extrabold scale-110';
+          }
+          return `<div class="w-7 h-7 rounded-full border text-xs flex items-center justify-center transition-all ${classes}">${mNum}</div>`;
+        }).join('');
+      }
+    };
+
+    function setBytey(speech, badge = 'Mission Briefing', mood = 'happy') {
+      const speechEl = document.getElementById('bytey-speech');
+      const badgeEl = document.getElementById('mission-badge');
+      const mouthEl = document.getElementById('bytey-mouth');
+      const svgEl = document.getElementById('bytey-svg');
+
+      speechEl.textContent = speech;
+      badgeEl.textContent = badge;
+
+      // Change mouth expression
+      if (mood === 'excited') {
+        mouthEl.setAttribute('d', 'M 78 93 Q 100 116 122 93 Z');
+        mouthEl.setAttribute('fill', '#2EC4B6');
+      } else if (mood === 'shocked') {
+        mouthEl.setAttribute('d', 'M 92 98 A 8 8 0 1 0 108 98 A 8 8 0 1 0 92 98');
+        mouthEl.setAttribute('fill', '#FACC15');
+      } else {
+        mouthEl.setAttribute('d', 'M 80 96 Q 100 109 120 96');
+        mouthEl.setAttribute('fill', 'none');
+      }
+
+      svgEl.classList.remove('wiggle-hit');
+      void svgEl.offsetWidth;
+      svgEl.classList.add('wiggle-hit');
+    }
+
+    function renderMissionCompleteBanner(title, summary, nextFnName) {
+      Confetti.burst(55);
+      SoundFX.success();
+      return `
+        <div class="mt-4 bg-gradient-to-r from-[#2EC4B6]/20 via-[#7C3AED]/25 to-[#FACC15]/20 border-2 border-[#2EC4B6] rounded-2xl p-4 text-center pop-in">
+          <div class="text-2xl mb-1">🎉 ${title} 🎉</div>
+          <p class="text-sm sm:text-base text-[#BAE6FD] font-semibold mb-3">${summary}</p>
+          <button onclick="${nextFnName}()" class="btn-arcade px-6 py-3 rounded-2xl bg-[#FACC15] text-[#0B132B] font-display font-bold text-base sm:text-lg inline-flex items-center gap-2">
+            Next Mission 🚀
+          </button>
+        </div>
+      `;
+    }
+
+    /* ==========================================================================
+       4. SCREEN 0: INTRO / START SCREEN
+       ========================================================================== */
+    function renderIntro() {
+      GameState.currentMission = 0;
+      GameState.score = 0;
+      GameState.updateHUD();
+      setBytey(
+        "BEEP-BOOP! Emergency at Internet Rescue HQ! Someone tripped over the Wi-Fi cable and scrambled our data packets! Complete 5 quick missions to save the Internet!",
+        "HQ Alert • Code Cyan",
+        "excited"
+      );
+
+      const missionsList = [
+        { num: 1, icon: '🕵️', title: 'Network Detective', desc: 'LAN vs. WAN' },
+        { num: 2, icon: '📦', title: 'Rescue Data Packets', desc: 'Fix scrambled messages' },
+        { num: 3, icon: '🚨', title: 'Digital Suspects', desc: 'Router, Switch & Co.' },
+        { num: 4, icon: '🦸', title: 'Internet Superpowers', desc: 'Use 4 Digital Tools' },
+        { num: 5, icon: '👽', title: 'Catch the Imposter', desc: 'Emergency Translation Vote!' },
+      ];
+
+      document.getElementById('game-screen').innerHTML = `
+        <div class="glass-panel rounded-3xl p-5 sm:p-8 text-center pop-in">
+          <div class="inline-block px-4 py-1 rounded-full bg-[#2EC4B6]/20 border border-[#2EC4B6] text-[#2EC4B6] font-extrabold text-xs uppercase tracking-widest mb-2">
+            The Great Data Packet Adventure
+          </div>
+          <h2 class="text-2xl sm:text-4xl font-display font-bold text-white mb-2">
+            Are You Ready, <span class="text-[#FACC15]">Digital Heroes?</span>
+          </h2>
+          <p class="text-sm sm:text-base text-[#BAE6FD] max-w-xl mx-auto mb-6">
+            Complete all 5 missions, collect Hero Points, and earn your official Internet Hero Rank!
+          </p>
+
+          <!-- 5 Mission Preview Cards -->
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 sm:gap-3 mb-7">
+            ${missionsList.map(m => `
+              <div class="bg-[#0B132B]/80 border border-[#BAE6FD]/20 rounded-2xl p-3 flex flex-col items-center justify-center text-center">
+                <div class="w-8 h-8 rounded-full bg-[#7C3AED] text-white font-display font-bold text-sm flex items-center justify-center mb-1.5 shadow">
+                  ${m.num}
+                </div>
+                <div class="text-2xl mb-1">${m.icon}</div>
+                <div class="font-bold text-xs sm:text-sm text-white leading-tight">${m.title}</div>
+                <div class="text-[11px] text-[#2EC4B6] mt-0.5">${m.desc}</div>
+              </div>
+            `).join('')}
+          </div>
+
+          <button onclick="startMission1()" class="btn-arcade px-8 py-4 rounded-2xl bg-gradient-to-r from-[#2EC4B6] to-[#38BDF8] text-[#0B132B] font-display font-bold text-lg sm:text-xl inline-flex items-center gap-3 shadow-lg">
+            <span>START YOUR MISSION</span>
+            <span class="text-2xl">🚀</span>
+          </button>
+        </div>
+      `;
+    }
+
+    /* ==========================================================================
+       5. MISSION 1: NETWORK DETECTIVE (LAN vs. WAN)
+       ========================================================================== */
+    const m1Scenarios = [
+      {
+        emoji: '🏫💻',
+        text: 'Your school computer lab where 20 PCs share one printer.',
+        answer: 'LAN',
+        funFact: 'Bingo! A school computer lab is a small local area — that’s a LAN (Local Area Network)!'
+      },
+      {
+        emoji: '🌍✈️',
+        text: 'Sending a cat video from Riyadh all the way to a friend in Tokyo!',
+        answer: 'WAN',
+        funFact: 'Zoom! Connecting cities and countries across huge distances is a WAN (Wide Area Network)!'
+      },
+      {
+        emoji: '🏠🎮',
+        text: 'Your home Wi-Fi connecting your tablet, smart TV, and dad’s laptop.',
+        answer: 'LAN',
+        funFact: 'Spot on! Your house is one cozy local space — a classic LAN!'
+      },
+      {
+        emoji: '🌐🛰️',
+        text: 'The entire worldwide Internet connecting millions of networks!',
+        answer: 'WAN',
+        funFact: 'Mega-brain! The Internet is the biggest WAN on planet Earth!'
+      }
+    ];
+    let m1Index = 0;
+
+    function startMission1() {
+      SoundFX.click();
+      GameState.currentMission = 1;
+      GameState.updateHUD();
+      m1Index = 0;
+      setBytey(
+        "Oops! I accidentally unplugged the school toaster from the global mainframe! Help me sort these 4 networks into LAN (Local) or WAN (Wide)!",
+        "Mission 1 • Network Detective",
+        "shocked"
+      );
+      renderMission1();
+    }
+
+    function renderMission1() {
+      const done = m1Index >= m1Scenarios.length;
+      const item = m1Scenarios[m1Index];
+
+      document.getElementById('game-screen').innerHTML = `
+        <div class="glass-panel rounded-3xl p-4 sm:p-6 pop-in">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-[#BAE6FD]/15">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-[#2EC4B6]">Mission 1 of 5</span>
+              <h2 class="text-xl sm:text-2xl font-display font-bold text-white">🕵️ Network Detective: LAN vs. WAN</h2>
+            </div>
+            <div class="text-xs sm:text-sm font-bold bg-[#0B132B] px-3 py-1.5 rounded-xl border border-[#BAE6FD]/20 text-[#BAE6FD]">
+              Clue ${Math.min(m1Index + 1, m1Scenarios.length)} / ${m1Scenarios.length}
+            </div>
+          </div>
+
+          <!-- Quick Cheat Sheet Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+            <div class="bg-[#0B132B]/75 border border-[#2EC4B6]/40 rounded-2xl p-3 flex items-center gap-3">
+              <span class="text-2xl">🏫</span>
+              <div>
+                <div class="font-display font-bold text-[#2EC4B6] text-sm">LAN = Local Area Network</div>
+                <div class="text-xs text-[#BAE6FD]/80">Small area like a school lab, office, or home.</div>
+              </div>
+            </div>
+            <div class="bg-[#0B132B]/75 border border-[#7C3AED]/50 rounded-2xl p-3 flex items-center gap-3">
+              <span class="text-2xl">🌍</span>
+              <div>
+                <div class="font-display font-bold text-[#C4B5FD] text-sm">WAN = Wide Area Network</div>
+                <div class="text-xs text-[#BAE6FD]/80">Huge area connecting cities, countries & the globe!</div>
+              </div>
+            </div>
+          </div>
+
+          ${!done ? `
+            <!-- Active Case Card -->
+            <div id="m1-card" class="bg-[#0B132B] border-2 border-[#FACC15]/50 rounded-2xl p-5 sm:p-6 text-center max-w-2xl mx-auto">
+              <div class="text-4xl sm:text-5xl mb-3">${item.emoji}</div>
+              <p class="text-base sm:text-xl font-bold text-white mb-6">"${item.text}"</p>
+
+              <div class="grid grid-cols-2 gap-3 sm:gap-5 max-w-md mx-auto">
+                <button onclick="answerMission1('LAN')" class="btn-arcade py-4 px-4 rounded-2xl bg-[#2EC4B6] text-[#0B132B] font-display font-bold text-lg sm:text-xl flex flex-col items-center">
+                  <span>🏫 LAN</span>
+                  <span class="text-xs font-sans font-extrabold opacity-80">Local Area</span>
+                </button>
+                <button onclick="answerMission1('WAN')" class="btn-arcade py-4 px-4 rounded-2xl bg-[#7C3AED] text-white font-display font-bold text-lg sm:text-xl flex flex-col items-center">
+                  <span>🌍 WAN</span>
+                  <span class="text-xs font-sans font-extrabold opacity-80">Wide Area</span>
+                </button>
+              </div>
+              <div id="m1-feedback" class="mt-4 min-h-[28px] text-sm font-bold"></div>
+            </div>
+          ` : renderMissionCompleteBanner(
+            'Network Detective Badge Unlocked!',
+            'You know your LANs from your WANs! Not even a rogue toaster can trick you.',
+            'startMission2'
+          )}
+        </div>
+      `;
+    }
+
+    function answerMission1(choice) {
+      const item = m1Scenarios[m1Index];
+      const fb = document.getElementById('m1-feedback');
+      if (choice === item.answer) {
+        SoundFX.success();
+        GameState.addScore(25);
+        setBytey(item.funFact, "Mission 1 • Great Catch!", "excited");
+        m1Index++;
+        renderMission1();
+      } else {
+        SoundFX.error();
+        const card = document.getElementById('m1-card');
+        card.classList.remove('wiggle-hit');
+        void card.offsetWidth;
+        card.classList.add('wiggle-hit');
+        fb.innerHTML = `<span class="text-[#FACC15]">⚠️ Not quite! Ask yourself: Is this inside ONE building/home (LAN) or across cities/the world (WAN)? Try again!</span>`;
+        setBytey("BZZZT! Check the size of the network! Small room = LAN, huge world = WAN!", "Mission 1 • Try Again!", "shocked");
+      }
+    }
+
+    /* ==========================================================================
+       6. MISSION 2: RESCUE THE LOST DATA PACKETS!
+       ========================================================================== */
+    const m2Rounds = [
+      {
+        original: 'Hello, my friend!',
+        packets: [
+          { id: 1, text: 'Hello,', color: 'bg-[#2EC4B6] text-[#0B132B]' },
+          { id: 2, text: 'my', color: 'bg-[#BAE6FD] text-[#0B132B]' },
+          { id: 3, text: 'friend!', color: 'bg-[#C4B5FD] text-[#0B132B]' }
+        ]
+      },
+      {
+        original: 'Pizza is coming!',
+        packets: [
+          { id: 1, text: 'Pizza', color: 'bg-[#FACC15] text-[#0B132B]' },
+          { id: 2, text: 'is', color: 'bg-[#2EC4B6] text-[#0B132B]' },
+          { id: 3, text: 'coming!', color: 'bg-[#BAE6FD] text-[#0B132B]' }
+        ]
+      }
+    ];
+    let m2RoundIdx = 0;
+    let m2ExpectedId = 1;
+    let m2Shuffled = [];
+    let m2Collected = [];
+
+    function startMission2() {
+      SoundFX.click();
+      GameState.currentMission = 2;
+      GameState.updateHUD();
+      m2RoundIdx = 0;
+      setupM2Round();
+      setBytey(
+        "WHOA! When messages travel across the Internet, they split into small DATA PACKETS! Tap Packet 1, then 2, then 3 in order before the Lag Gremlin eats them!",
+        "Mission 2 • Packet Rescue",
+        "shocked"
+      );
+      renderMission2();
+    }
+
+    function setupM2Round() {
+      const round = m2Rounds[m2RoundIdx];
+      m2ExpectedId = 1;
+      m2Collected = [];
+      // Shuffle packets so they aren't already in 1-2-3 order
+      m2Shuffled = [...round.packets].sort(() => Math.random() - 0.5);
+      if (m2Shuffled[0].id === 1 && m2Shuffled[1].id === 2) {
+        m2Shuffled.reverse();
+      }
+    }
+
+    function renderMission2() {
+      const allDone = m2RoundIdx >= m2Rounds.length;
+      const round = m2Rounds[m2RoundIdx];
+
+      document.getElementById('game-screen').innerHTML = `
+        <div class="glass-panel rounded-3xl p-4 sm:p-6 pop-in">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-[#BAE6FD]/15">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-[#2EC4B6]">Mission 2 of 5</span>
+              <h2 class="text-xl sm:text-2xl font-display font-bold text-white">📦 Rescue the Lost Data Packets!</h2>
+            </div>
+            <div class="text-xs sm:text-sm font-bold bg-[#0B132B] px-3 py-1.5 rounded-xl border border-[#BAE6FD]/20 text-[#FACC15]">
+              Message ${Math.min(m2RoundIdx + 1, m2Rounds.length)} / ${m2Rounds.length}
+            </div>
+          </div>
+
+          ${!allDone ? `
+            <!-- Sender -> Network -> Receiver Flow Diagram -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center my-2">
+              <!-- Sender -->
+              <div class="bg-[#0B132B] border-2 border-[#2EC4B6]/50 rounded-2xl p-4 text-center">
+                <div class="text-xs font-extrabold uppercase text-[#2EC4B6] mb-1">📤 Sender Device</div>
+                <div class="text-2xl mb-1">💻</div>
+                <div class="text-xs text-[#BAE6FD]/70">Sent Secret Message:</div>
+                <div class="font-display font-bold text-base sm:text-lg text-white mt-1">"${round.original}"</div>
+              </div>
+
+              <!-- Floating Network Zone -->
+              <div class="bg-[#0B132B]/90 border-2 border-dashed border-[#7C3AED] rounded-2xl p-4 text-center relative min-h-[175px] flex flex-col justify-between">
+                <div class="flex items-center justify-between text-xs font-bold text-[#C4B5FD]">
+                  <span>🌐 Cyberspace Cloud</span>
+                  <span>👾 Lag Gremlin Watching!</span>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-center gap-3 my-3">
+                  ${m2Shuffled.map((pkt, idx) => {
+                    const isCollected = m2Collected.some(c => c.id === pkt.id);
+                    const bobClass = idx % 2 === 0 ? 'packet-bob-1' : 'packet-bob-2';
+                    if (isCollected) {
+                      return `<div class="px-4 py-3 rounded-2xl border-2 border-dashed border-[#2EC4B6]/40 text-xs text-[#2EC4B6]/60 font-bold">✅ Sent!</div>`;
+                    }
+                    return `
+                      <button onclick="catchPacket(${pkt.id})"
+                        class="btn-arcade ${bobClass} ${pkt.color} px-4 py-3 rounded-2xl font-display font-bold shadow-lg flex flex-col items-center min-w-[92px]">
+                        <span class="text-[10px] uppercase tracking-wider opacity-75">Packet #${pkt.id}</span>
+                        <span class="text-base sm:text-lg">${pkt.text}</span>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+
+                <div class="text-xs font-bold text-[#FACC15]">
+                  👉 Tap <span class="underline">Packet #${m2ExpectedId}</span> next!
+                </div>
+              </div>
+
+              <!-- Receiver -->
+              <div class="bg-[#0B132B] border-2 border-[#BAE6FD]/40 rounded-2xl p-4 text-center">
+                <div class="text-xs font-extrabold uppercase text-[#BAE6FD] mb-1">📥 Receiver Assembly</div>
+                <div class="text-2xl mb-2">📱</div>
+                <div class="flex items-center justify-center gap-1.5 min-h-[44px] bg-[#141E46] rounded-xl p-2 border border-[#BAE6FD]/20">
+                  ${[1, 2, 3].map(slot => {
+                    const found = m2Collected.find(c => c.id === slot);
+                    return found
+                      ? `<span class="px-2.5 py-1 rounded-lg bg-[#2EC4B6] text-[#0B132B] font-bold text-sm pop-in">${found.text}</span>`
+                      : `<span class="px-2.5 py-1 rounded-lg bg-[#0B132B] text-[#BAE6FD]/30 text-xs font-bold">#${slot}</span>`;
+                  }).join('')}
+                </div>
+              </div>
+            </div>
+          ` : renderMissionCompleteBanner(
+            'All Data Packets Reassembled!',
+            'The Receiver put every packet back together in order — and the Lag Gremlin went hungry!',
+            'startMission3'
+          )}
+        </div>
+      `;
+    }
+
+    function catchPacket(id) {
+      const round = m2Rounds[m2RoundIdx];
+      if (id === m2ExpectedId) {
+        SoundFX.pop();
+        const pkt = round.packets.find(p => p.id === id);
+        m2Collected.push(pkt);
+        m2ExpectedId++;
+        GameState.addScore(15);
+
+        if (m2ExpectedId > 3) {
+          SoundFX.success();
+          setBytey(`AWESOME! "${round.original}" arrived safely at the Receiver!`, "Mission 2 • Delivered!", "excited");
+          m2RoundIdx++;
+          if (m2RoundIdx < m2Rounds.length) {
+            setTimeout(() => {
+              setupM2Round();
+              renderMission2();
+            }, 650);
+          }
+        }
+        renderMission2();
+      } else {
+        SoundFX.error();
+        setBytey(`WHOOPS! That's Packet #${id}! The Receiver needs Packet #${m2ExpectedId} first so the words make sense!`, "Mission 2 • Out of Order!", "shocked");
+      }
+    }
+
+    /* ==========================================================================
+       7. MISSION 3: IDENTIFY THE DIGITAL SUSPECTS (Lineup!)
+       ========================================================================== */
+    const suspects = [
+      {
+        id: 'Switch',
+        emoji: '👮‍♂️',
+        badge: 'Local Connector',
+        desc: 'Links devices inside ONE local network (LAN).'
+      },
+      {
+        id: 'Router',
+        emoji: '🚦',
+        badge: 'Traffic Boss',
+        desc: 'Connects DIFFERENT networks & directs data traffic.'
+      },
+      {
+        id: 'Internet',
+        emoji: '🌐',
+        badge: 'Mega Network',
+        desc: 'Worldwide network connecting millions of networks.'
+      },
+      {
+        id: 'Sender',
+        emoji: '📤',
+        badge: 'Data Launcher',
+        desc: 'The device that creates and sends the information.'
+      },
+      {
+        id: 'Receiver',
+        emoji: '📥',
+        badge: 'Data Catcher',
+        desc: 'The device that gets and reassembles the data.'
+      }
+    ];
+
+    const m3Clues = [
+      {
+        clue: '“I direct traffic between DIFFERENT networks like a bossy crossing guard! Who am I?”',
+        answer: 'Router',
+        reply: 'Aha! The Router! It guides data packets across different networks!'
+      },
+      {
+        clue: '“I connect devices together inside ONE local network like a school classroom! Who am I?”',
+        answer: 'Switch',
+        reply: 'Busted! The Switch keeps all local devices talking smoothly!'
+      },
+      {
+        clue: '“I am the giant worldwide network of networks spanning the whole planet! Who am I?”',
+        answer: 'Internet',
+        reply: 'Case closed! The Internet connects networks all around the globe!'
+      }
+    ];
+    let m3Index = 0;
+
+    function startMission3() {
+      SoundFX.click();
+      GameState.currentMission = 3;
+      GameState.updateHUD();
+      m3Index = 0;
+      setBytey(
+        "Line up, Digital Suspects! Read each funny clue carefully and click the right network device from our lineup!",
+        "Mission 3 • Suspect Lineup",
+        "happy"
+      );
+      renderMission3();
+    }
+
+    function renderMission3() {
+      const done = m3Index >= m3Clues.length;
+      const current = m3Clues[m3Index];
+
+      document.getElementById('game-screen').innerHTML = `
+        <div class="glass-panel rounded-3xl p-4 sm:p-6 pop-in">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-[#BAE6FD]/15">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-[#2EC4B6]">Mission 3 of 5</span>
+              <h2 class="text-xl sm:text-2xl font-display font-bold text-white">🚨 Digital Suspects Lineup!</h2>
+            </div>
+            <div class="text-xs sm:text-sm font-bold bg-[#0B132B] px-3 py-1.5 rounded-xl border border-[#BAE6FD]/20 text-[#BAE6FD]">
+              Riddle ${Math.min(m3Index + 1, m3Clues.length)} / ${m3Clues.length}
+            </div>
+          </div>
+
+          ${!done ? `
+            <!-- Clue Box -->
+            <div id="m3-clue-box" class="bg-gradient-to-r from-[#7C3AED]/30 to-[#141E46] border-2 border-[#FACC15] rounded-2xl p-4 sm:p-5 text-center mb-5">
+              <div class="text-xs uppercase font-extrabold tracking-widest text-[#FACC15] mb-1">🔍 Mystery Clue #${m3Index + 1}</div>
+              <p class="text-base sm:text-xl font-display font-bold text-white">${current.clue}</p>
+            </div>
+
+            <!-- 5 Suspects Lineup -->
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+              ${suspects.map(s => `
+                <button onclick="guessSuspect('${s.id}')"
+                  class="btn-arcade bg-[#0B132B] hover:bg-[#192657] border-2 border-[#BAE6FD]/30 hover:border-[#2EC4B6] rounded-2xl p-3.5 flex flex-col items-center text-center group">
+                  <div class="w-14 h-14 rounded-2xl bg-[#141E46] border border-[#7C3AED] flex items-center justify-center text-3xl mb-2 group-hover:scale-110 transition-transform">
+                    ${s.emoji}
+                  </div>
+                  <div class="font-display font-bold text-base text-white">${s.id}</div>
+                  <div class="text-[11px] font-bold text-[#2EC4B6] mb-1">${s.badge}</div>
+                  <p class="text-[11px] text-[#BAE6FD]/75 leading-tight">${s.desc}</p>
+                </button>
+              `).join('')}
+            </div>
+          ` : renderMissionCompleteBanner(
+            'Suspects Identified!',
+            'You know every hero on the network team: Router, Switch, Internet, Sender, and Receiver!',
+            'startMission4'
+          )}
+        </div>
+      `;
+    }
+
+    function guessSuspect(id) {
+      const current = m3Clues[m3Index];
+      if (id === current.answer) {
+        SoundFX.success();
+        GameState.addScore(30);
+        setBytey(current.reply, "Mission 3 • Spot On!", "excited");
+        m3Index++;
+        renderMission3();
+      } else {
+        SoundFX.error();
+        const box = document.getElementById('m3-clue-box');
+        box.classList.remove('wiggle-hit');
+        void box.offsetWidth;
+        box.classList.add('wiggle-hit');
+        setBytey(`Not ${id}! Re-read the clue carefully — check the descriptions on each suspect card!`, "Mission 3 • Check Again!", "shocked");
+      }
+    }
+
+    /* ==========================================================================
+       8. MISSION 4: ACTIVATE YOUR INTERNET SUPERPOWERS! (Simulated Toolbox)
+       ========================================================================== */
+    const m4Tasks = [
+      {
+        id: 'calc',
+        toolNeeded: 'Calculator',
+        icon: '🧮',
+        title: 'Calculator Power',
+        prompt: 'Quick! Bytey ordered 25 mega-chips and 37 turbo-bolts. What is 25 + 37?',
+        options: ['52', '62', '72'],
+        answer: '62'
+      },
+      {
+        id: 'trans',
+        toolNeeded: 'Translate',
+        icon: '🗣️',
+        title: 'Translation Power',
+        prompt: 'Use the Online Translator to translate "Good morning, my friend" into Arabic!',
+        options: ['تصبح على خير', 'صباح الخير يا صديقي', 'أنا أحب البيتزا'],
+        answer: 'صباح الخير يا صديقي'
+      },
+      {
+        id: 'curr',
+        toolNeeded: 'Currency',
+        icon: '🪙',
+        title: 'Currency Power',
+        prompt: 'Convert 10 USD into Saudi Riyals (SAR) using the Live Currency Converter!',
+        options: ['15.00 SAR', '37.50 SAR', '100.00 SAR'],
+        answer: '37.50 SAR'
+      }
+    ];
+    let m4TaskIdx = 0;
+    let m4ActiveTool = 'Search';
+    let m4CalcDisplay = '';
+
+    function startMission4() {
+      SoundFX.click();
+      GameState.currentMission = 4;
+      GameState.updateHUD();
+      m4TaskIdx = 0;
+      m4ActiveTool = 'Search';
+      m4CalcDisplay = '';
+      setBytey(
+        "The Internet is your superpower toolbox! Click the right tool on the right (Calculator, Translate, or Currency), find the answer, and click it to complete each challenge!",
+        "Mission 4 • Internet Toolbox",
+        "excited"
+      );
+      renderMission4();
+    }
+
+    function selectTool(tool) {
+      SoundFX.click();
+      m4ActiveTool = tool;
+      renderMission4();
+    }
+
+    function pressCalc(val) {
+      SoundFX.click();
+      if (val === 'C') {
+        m4CalcDisplay = '';
+      } else if (val === '=') {
+        if (m4CalcDisplay.includes('25+37')) {
+          m4CalcDisplay = '62';
+          SoundFX.pop();
+        } else {
+          try {
+            // Safe simple arithmetic evaluation
+            const sanitized = m4CalcDisplay.replace(/[^0-9+\-*/.]/g, '');
+            m4CalcDisplay = sanitized ? String(Function('"use strict";return (' + sanitized + ')')()) : '';
+          } catch (e) {
+            m4CalcDisplay = 'Err';
+          }
+        }
+      } else {
+        if (m4CalcDisplay.length < 10) m4CalcDisplay += val;
+      }
+      renderMission4();
+    }
+
+    function renderToolScreen() {
+      if (m4ActiveTool === 'Search') {
+        return `
+          <div class="text-left space-y-2">
+            <div class="text-xs font-extrabold text-[#2EC4B6] uppercase">🔍 ByteySearch Engine</div>
+            <div class="bg-[#141E46] border border-[#BAE6FD]/30 rounded-xl px-3 py-2 text-xs text-white flex justify-between items-center">
+              <span>Search: "Definition of Mathematics"</span>
+              <span class="text-[#2EC4B6]">🔎</span>
+            </div>
+            <div class="bg-[#0B132B] rounded-xl p-2.5 text-xs text-[#BAE6FD]">
+              <strong class="text-[#FACC15]">Result:</strong> Mathematics is the science of numbers, shapes, and patterns. Synonym: <em>Arithmetic / Math</em>.
+            </div>
+          </div>
+        `;
+      }
+      if (m4ActiveTool === 'Calculator') {
+        const keys = ['7','8','9','+','4','5','6','-','1','2','3','C','0','='];
+        return `
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-extrabold text-[#FACC15] uppercase">🧮 Online Calculator</span>
+              <button onclick="m4CalcDisplay='25+37'; renderMission4(); SoundFX.click();" class="text-[11px] underline text-[#2EC4B6] font-bold">Auto-type 25+37</button>
+            </div>
+            <div class="bg-[#0B132B] border border-[#2EC4B6] rounded-xl px-3 py-2 text-right font-mono font-bold text-lg text-[#2EC4B6] mb-2 min-h-[40px]">
+              ${m4CalcDisplay || '0'}
+            </div>
+            <div class="grid grid-cols-4 gap-1.5">
+              ${keys.map(k => `
+                <button onclick="pressCalc('${k}')"
+                  class="py-1.5 rounded-lg font-bold text-sm ${k === '=' ? 'col-span-2 bg-[#2EC4B6] text-[#0B132B]' : k === 'C' ? 'bg-rose-500/80 text-white' : 'bg-[#141E46] text-white hover:bg-[#233270]'}">
+                  ${k}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+      if (m4ActiveTool === 'Translate') {
+        return `
+          <div class="space-y-2 text-left">
+            <div class="text-xs font-extrabold text-[#C4B5FD] uppercase">🗣️ Online Translator (EN ➔ AR)</div>
+            <div class="bg-[#0B132B] border border-[#BAE6FD]/20 rounded-xl p-2 text-xs text-[#BAE6FD]">
+              <span class="opacity-60">English:</span> <strong class="text-white">Good morning, my friend</strong>
+            </div>
+            <div class="bg-[#7C3AED]/30 border border-[#C4B5FD] rounded-xl p-2.5 text-right">
+              <div class="text-[10px] text-left text-[#C4B5FD] font-bold">Arabic Translation:</div>
+              <div class="text-lg font-bold text-[#FACC15]" dir="rtl">صباح الخير يا صديقي</div>
+            </div>
+          </div>
+        `;
+      }
+      if (m4ActiveTool === 'Currency') {
+        return `
+          <div class="space-y-2 text-left">
+            <div class="text-xs font-extrabold text-[#FACC15] uppercase">🪙 Live Currency Converter</div>
+            <div class="flex items-center justify-between bg-[#0B132B] border border-[#BAE6FD]/20 rounded-xl p-2.5 text-xs">
+              <span>🇺🇸 Amount: <strong class="text-white">10.00 USD</strong></span>
+              <span class="text-[#2EC4B6] font-bold">➔</span>
+              <span>🇸🇦 Result: <strong class="text-[#FACC15] text-sm">37.50 SAR</strong></span>
+            </div>
+            <div class="text-[11px] text-[#BAE6FD]/75 text-center">Exchange Rate: 1 USD = 3.75 Saudi Riyals (SAR)</div>
+          </div>
+        `;
+      }
+    }
+
+    function renderMission4() {
+      const allDone = m4TaskIdx >= m4Tasks.length;
+      const task = m4Tasks[m4TaskIdx];
+
+      const tools = [
+        { id: 'Search', icon: '🔍', label: 'Search' },
+        { id: 'Translate', icon: '💬', label: 'Translate' },
+        { id: 'Calculator', icon: '🧮', label: 'Calculator' },
+        { id: 'Currency', icon: '🪙', label: 'Currency' }
+      ];
+
+      document.getElementById('game-screen').innerHTML = `
+        <div class="glass-panel rounded-3xl p-4 sm:p-6 pop-in">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-[#BAE6FD]/15">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-[#2EC4B6]">Mission 4 of 5</span>
+              <h2 class="text-xl sm:text-2xl font-display font-bold text-white">🦸 Activate Your Internet Superpowers!</h2>
+            </div>
+            <div class="text-xs sm:text-sm font-bold bg-[#0B132B] px-3 py-1.5 rounded-xl border border-[#BAE6FD]/20 text-[#FACC15]">
+              Power ${Math.min(m4TaskIdx + 1, m4Tasks.length)} / ${m4Tasks.length}
+            </div>
+          </div>
+
+          ${!allDone ? `
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
+              <!-- Left: Current Superpower Challenge -->
+              <div class="bg-[#0B132B] border-2 border-[#7C3AED] rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
+                <div>
+                  <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#7C3AED]/30 text-[#C4B5FD] text-xs font-extrabold mb-2">
+                    <span>${task.icon}</span>
+                    <span>${task.title}</span>
+                  </div>
+                  <p class="text-base sm:text-lg font-bold text-white mb-4">${task.prompt}</p>
+                </div>
+
+                <div class="space-y-2">
+                  <div class="text-xs font-bold text-[#2EC4B6]">👇 Select the verified result:</div>
+                  ${task.options.map(opt => `
+                    <button onclick="submitM4Answer('${opt}')"
+                      class="btn-arcade w-full py-3 px-4 rounded-xl bg-[#141E46] hover:bg-[#1e2d68] border border-[#BAE6FD]/30 text-white font-bold text-base text-center">
+                      ${opt}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <!-- Right: Interactive Simulated Internet Toolbox -->
+              <div class="bg-[#0B132B]/90 border-2 border-[#2EC4B6]/50 rounded-2xl p-4 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-[#BAE6FD]">🧰 Your Internet Tools</span>
+                    <span class="text-[11px] text-[#2EC4B6] font-bold">Click a tool icon!</span>
+                  </div>
+
+                  <!-- 4 Tool Buttons matching Slide 8 -->
+                  <div class="grid grid-cols-4 gap-2 mb-3">
+                    ${tools.map(t => {
+                      const active = m4ActiveTool === t.id;
+                      return `
+                        <button onclick="selectTool('${t.id}')"
+                          class="py-2 px-1 rounded-xl border text-center transition-all flex flex-col items-center ${active ? 'bg-[#2EC4B6] text-[#0B132B] border-[#2EC4B6] font-extrabold scale-105 shadow-md' : 'bg-[#141E46] text-white border-[#BAE6FD]/20 hover:border-[#2EC4B6]'}">
+                          <span class="text-xl">${t.icon}</span>
+                          <span class="text-[11px] mt-0.5">${t.label}</span>
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+
+                <!-- Tool Screen Output -->
+                <div class="bg-[#141E46]/90 border border-[#BAE6FD]/20 rounded-xl p-3 flex-1 flex flex-col justify-center">
+                  ${renderToolScreen()}
+                </div>
+              </div>
+            </div>
+          ` : renderMissionCompleteBanner(
+            'Internet Superpowers Activated!',
+            'Search, Translate, Calculator, and Currency Converter — you mastered the digital toolbox!',
+            'startMission5'
+          )}
+        </div>
+      `;
+    }
+
+    function submitM4Answer(ans) {
+      const task = m4Tasks[m4TaskIdx];
+      if (ans === task.answer) {
+        SoundFX.success();
+        GameState.addScore(35);
+        setBytey(`SUPERB! ${ans} is 100% accurate! Your Internet Superpower is charged up!`, "Mission 4 • Power Unlocked!", "excited");
+        m4TaskIdx++;
+        if (m4TaskIdx < m4Tasks.length) {
+          m4ActiveTool = m4Tasks[m4TaskIdx].toolNeeded;
+        }
+        renderMission4();
+      } else {
+        SoundFX.error();
+        setBytey(`BEEP! Check the ${task.toolNeeded} tool on the right to verify the exact answer!`, "Mission 4 • Double Check!", "shocked");
+      }
+    }
+
+    /* ==========================================================================
+       9. MISSION 5: CATCH THE DATA IMPOSTER! (Among Us Emergency Meeting!)
+       ========================================================================== */
+    let m5Step = 1; // 1 = Vote Imposter, 2 = Pick Proof Tool, 3 = Complete
+
+    function startMission5() {
+      SoundFX.click();
+      GameState.currentMission = 5;
+      GameState.updateHUD();
+      m5Step = 1;
+      setBytey(
+        "🚨 EMERGENCY MEETING! 🚨 One of these 3 Arabic translations is a sneaky DATA IMPOSTER! Inspect the cards carefully and eject the imposter!",
+        "Mission 5 • EMERGENCY MEETING",
+        "shocked"
+      );
+      renderMission5();
+    }
+
+    function renderMission5() {
+      const cards = [
+        {
+          id: 1,
+          en: 'I love reading.',
+          ar: 'أنا أحب القراءة.',
+          imposter: false
+        },
+        {
+          id: 2,
+          en: 'Good morning, my friend.',
+          ar: 'صباح الخير يا صديقي.',
+          imposter: false
+        },
+        {
+          id: 3,
+          en: 'I love reading.',
+          ar: 'أنا أحب السباحة.',
+          imposter: true
+        }
+      ];
+
+      document.getElementById('game-screen').innerHTML = `
+        <div class="glass-panel rounded-3xl p-4 sm:p-6 pop-in border-rose-500/50">
+          <!-- Emergency Siren Header -->
+          <div class="bg-rose-600/25 border-2 border-rose-500 rounded-2xl p-3 mb-5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="text-2xl sm:text-3xl animate-bounce">🚨</span>
+              <div>
+                <div class="text-xs font-extrabold uppercase tracking-widest text-rose-300">Final Mission • Emergency Meeting</div>
+                <h2 class="text-lg sm:text-2xl font-display font-bold text-white">Catch the Data Imposter!</h2>
+              </div>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-rose-500 text-white font-extrabold text-xs uppercase">1 Imposter Remains</span>
+          </div>
+
+          ${m5Step === 1 ? `
+            <p class="text-center text-sm sm:text-base text-[#BAE6FD] font-bold mb-4">
+              👀 Look closely at the English sentences and their Arabic translations. Click <span class="text-[#FACC15]">VOTE OUT</span> on the wrong one!
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              ${cards.map(c => `
+                <div id="suspect-card-${c.id}" class="bg-[#0B132B] border-2 border-[#BAE6FD]/25 rounded-2xl p-4 flex flex-col justify-between text-center relative">
+                  <div>
+                    <div class="w-9 h-9 rounded-full bg-[#7C3AED] text-white font-display font-bold mx-auto mb-2 flex items-center justify-center">
+                      #${c.id}
+                    </div>
+                    <div class="text-xl sm:text-2xl font-bold text-[#2EC4B6] my-2 py-2 px-3 rounded-xl bg-[#141E46]" dir="rtl">
+                      ${c.ar}
+                    </div>
+                    <div class="text-xs uppercase text-[#BAE6FD]/60 font-bold mt-2">Claims to mean:</div>
+                    <div class="text-base sm:text-lg font-display font-bold text-white mb-4">"${c.en}"</div>
+                  </div>
+
+                  <button onclick="voteImposter(${c.id}, ${c.imposter})"
+                    class="btn-arcade w-full py-2.5 px-4 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-display font-bold text-sm sm:text-base flex items-center justify-center gap-2">
+                    <span>🗳️ VOTE OUT #${c.id}</span>
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          ${m5Step === 2 ? `
+            <div class="bg-[#0B132B] border-2 border-[#2EC4B6] rounded-2xl p-5 text-center max-w-2xl mx-auto pop-in">
+              <div class="text-3xl mb-2">🚀👽💨</div>
+              <h3 class="text-xl sm:text-2xl font-display font-bold text-[#FACC15] mb-1">
+                CARD #3 WAS EJECTED!
+              </h3>
+              <p class="text-sm sm:text-base text-[#BAE6FD] mb-4">
+                Haha! <strong class="text-white">"أنا أحب السباحة"</strong> actually means <strong class="text-[#2EC4B6]">"I love swimming"</strong> — that sneaky packet packed floaties instead of a book!
+              </p>
+
+              <div class="bg-[#141E46] rounded-2xl p-4 border border-[#BAE6FD]/20">
+                <div class="text-sm font-bold text-white mb-3">
+                  🕵️ Final Proof Question: Which Internet tool proves Card #3 was the imposter?
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <button onclick="verifyProofTool('Calculator')" class="btn-arcade py-2.5 px-3 rounded-xl bg-[#0B132B] border border-[#BAE6FD]/30 text-white font-bold text-sm">
+                    🧮 Online Calculator
+                  </button>
+                  <button onclick="verifyProofTool('Translator')" class="btn-arcade py-2.5 px-3 rounded-xl bg-[#2EC4B6] text-[#0B132B] font-extrabold text-sm">
+                    🗣️ Online Translator
+                  </button>
+                  <button onclick="verifyProofTool('Currency')" class="btn-arcade py-2.5 px-3 rounded-xl bg-[#0B132B] border border-[#BAE6FD]/30 text-white font-bold text-sm">
+                    🪙 Currency Converter
+                  </button>
+                </div>
+              </div>
+            </div>
+          ` : ''}
+
+          ${m5Step === 3 ? renderMissionCompleteBanner(
+            'IMPOSTER DEFEATED — INTERNET SAVED!',
+            'You caught the swimming imposter and proved it with the Online Translator!',
+            'renderVictory'
+          ) : ''}
+        </div>
+      `;
+    }
+
+    function voteImposter(id, isImposter) {
+      if (isImposter) {
+        SoundFX.eject();
+        GameState.addScore(60);
+        const card = document.getElementById(`suspect-card-${id}`);
+        if (card) card.classList.add('eject-anim');
+        setBytey(
+          "EJECTED!! Card #3 said 'أنا أحب السباحة' (I love swimming) instead of 'أنا أحب القراءة' (I love reading)!",
+          "Mission 5 • Imposter Ejected!",
+          "excited"
+        );
+        setTimeout(() => {
+          m5Step = 2;
+          renderMission5();
+        }, 900);
+      } else {
+        SoundFX.error();
+        const card = document.getElementById(`suspect-card-${id}`);
+        if (card) {
+          card.classList.remove('wiggle-hit');
+          void card.offsetWidth;
+          card.classList.add('wiggle-hit');
+        }
+        setBytey(`Innocent packet! Card #${id} is translated 100% correctly. Compare Card #1 and Card #3 — they both claim to say "I love reading."!`, "Mission 5 • Innocent!", "shocked");
+      }
+    }
+
+    function verifyProofTool(tool) {
+      if (tool === 'Translator') {
+        SoundFX.success();
+        GameState.addScore(40);
+        m5Step = 3;
+        setBytey("100% CERTIFIED HERO! You saved every single data packet in cyberspace!", "Mission Complete!", "excited");
+        renderMission5();
+      } else {
+        SoundFX.error();
+        setBytey(`A ${tool} does numbers, not languages! Which tool checks Arabic and English words?`, "Mission 5 • Almost!", "shocked");
+      }
+    }
+
+    /* ==========================================================================
+       10. VICTORY SCREEN & HERO CERTIFICATE
+       ========================================================================== */
+    function renderVictory() {
+      GameState.currentMission = 6;
+      GameState.updateHUD();
+      SoundFX.fanfare();
+      Confetti.burst(110);
+
+      const rank = GameState.getRank();
+      setBytey(
+        `WOOHOO!! Mission Complete! You earned ${GameState.score} points and unlocked the ${rank.title} Medal! Great work, Digital Hero!`,
+        "🏆 INTERNET SAVED!",
+        "excited"
+      );
+
+      document.getElementById('game-screen').innerHTML = `
+        <div class="glass-panel rounded-3xl p-5 sm:p-8 text-center pop-in border-2 border-[#FACC15]">
+          <div class="inline-block px-4 py-1 rounded-full bg-[#FACC15]/20 border border-[#FACC15] text-[#FACC15] font-extrabold text-xs uppercase tracking-widest mb-2">
+            Official HQ Certificate
+          </div>
+          <h2 class="text-2xl sm:text-4xl font-display font-bold text-white mb-2">
+            YOU SAVED THE INTERNET!
+          </h2>
+
+          <!-- Medal Showcase -->
+          <div class="my-5 max-w-md mx-auto bg-gradient-to-b from-[#0B132B] to-[#141E46] border-2 border-[#2EC4B6] rounded-3xl p-5 shadow-xl">
+            <div class="text-6xl sm:text-7xl mb-2 animate-bounce">${rank.icon}</div>
+            <div class="text-xl sm:text-2xl font-display font-bold ${rank.color}">${rank.title}</div>
+            <div class="text-sm text-[#BAE6FD] mt-1">Final Score: <strong class="text-white text-lg">${GameState.score}</strong> Hero Points</div>
+
+            <!-- 3 Tier Legend -->
+            <div class="grid grid-cols-3 gap-2 mt-4 pt-4 border-t border-[#BAE6FD]/15 text-xs">
+              <div class="p-2 rounded-xl bg-[#0B132B]/70 ${rank.icon === '🥉' ? 'ring-2 ring-amber-400' : 'opacity-60'}">
+                <div class="text-lg">🥉</div>
+                <div class="font-bold text-amber-300">Bronze</div>
+              </div>
+              <div class="p-2 rounded-xl bg-[#0B132B]/70 ${rank.icon === '🥈' ? 'ring-2 ring-[#BAE6FD]' : 'opacity-60'}">
+                <div class="text-lg">🥈</div>
+                <div class="font-bold text-[#BAE6FD]">Silver</div>
+              </div>
+              <div class="p-2 rounded-xl bg-[#0B132B]/70 ${rank.icon === '🥇' ? 'ring-2 ring-[#FACC15]' : 'opacity-60'}">
+                <div class="text-lg">🥇</div>
+                <div class="font-bold text-[#FACC15]">Gold Hero</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Exit Ticket Recap Box (from Slide 12) -->
+          <div class="bg-[#0B132B]/80 border border-[#7C3AED]/50 rounded-2xl p-4 max-w-2xl mx-auto mb-6 text-left">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-[#C4B5FD] mb-2">🎓 Digital Hero Brain Recap:</div>
+            <ul class="text-xs sm:text-sm text-[#BAE6FD] space-y-1.5">
+              <li>✅ <strong>LAN vs. WAN:</strong> LAN is a local network (school lab); WAN spans cities & the globe!</li>
+              <li>✅ <strong>Data Packets:</strong> Messages split into small packets to travel and reassemble at the Receiver.</li>
+              <li>✅ <strong>Router:</strong> Connects different networks and directs data traffic.</li>
+            </ul>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-3">
+            <button onclick="Confetti.burst(80); SoundFX.fanfare();" class="btn-arcade px-5 py-3.5 rounded-2xl bg-[#7C3AED] text-white font-display font-bold text-base">
+              🎊 Celebrate Again!
+            </button>
+            <button onclick="renderIntro()" class="btn-arcade px-7 py-3.5 rounded-2xl bg-[#2EC4B6] text-[#0B132B] font-display font-bold text-base sm:text-lg">
+              🔄 Play Again
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // Boot Game on Window Load
+    window.onload = function () {
+      renderIntro();
+    };
+  </script>
+</body>
+</html>
